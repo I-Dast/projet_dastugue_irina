@@ -12,6 +12,17 @@ export const routes: Routes = [
     canActivate: [adminGuard],
   },
   {
+    path: 'account',
+    loadComponent: () => import('./components/account/account').then((m) => m.Account),
+    canActivate: [authGuard],
+  },
+  {
+    path: 'favoris',
+    loadComponent: () => import('./components/favorites/favorites').then((m) => m.Favorites),
+    canActivate: [authGuard],
+  },
+  { path: 'favorites', redirectTo: 'favoris' },
+  {
     path: 'pollutions',
     loadComponent: () => import('./components/pollution-list/pollution-list').then((m) => m.PollutionList),
     canActivate: [authGuard],

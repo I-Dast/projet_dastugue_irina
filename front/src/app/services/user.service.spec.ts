@@ -7,6 +7,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideStore, Store } from '@ngxs/store';
 import { environment } from '../../environments/environment';
 import { AuthState } from '../store/auth.state';
+import { USER_TOKEN_KEY } from './auth-session';
 import { UserCredentials, UserProfile, UserService } from './user.service';
 
 describe('UserService', () => {
@@ -89,6 +90,46 @@ describe('UserService', () => {
     expect(request.request.method).toBe('DELETE');
     expect(request.request.headers.get('Authorization')).toBe('Bearer signed-admin-token');
     request.flush(null, { status: 204, statusText: 'No Content' });
+    expect(completed).toBe(true);
+  });
+
+  it('updates the signed-in user profile and refreshes the auth state', () => {
+    service.startSession({ ...userProfile, accessToken: 'signed-user-token' });
+    const updatedUser = { ...userProfile, nom: 'Byron' };
+
+    service.updateProfile({ nom: 'Byron' }).subscribe((user) => {
+      expect(user).toEqual(updatedUser);
+    });
+
+    const request = httpTesting.expectOne(`${apiEndpoint}/users/me`);
+    expect(request.request.method).toBe('PATCH');
+    expect(request.request.body).toEqual({ nom: 'Byron' });
+    expect(request.request.headers.get('Authorization')).toBe('Bearer signed-user-token');
+    request.flush(updatedUser);
+
+    expect(TestBed.inject(Store).selectSnapshot(AuthState.user)).toEqual(updatedUser);
+    expect(sessionStorage.getItem(USER_TOKEN_KEY)).toBe('signed-user-token');
+  });
+
+  it('changes the password with the signed-in user token', () => {
+    service.startSession({ ...userProfile, accessToken: 'signed-user-token' });
+    let completed = false;
+
+    service.changePassword('current-pass', 'new-pass-123').subscribe({
+      complete: () => {
+        completed = true;
+      },
+    });
+
+    const request = httpTesting.expectOne(`${apiEndpoint}/users/me/password`);
+    expect(request.request.method).toBe('PATCH');
+    expect(request.request.body).toEqual({
+      currentPassword: 'current-pass',
+      newPassword: 'new-pass-123',
+    });
+    expect(request.request.headers.get('Authorization')).toBe('Bearer signed-user-token');
+    request.flush(null, { status: 204, statusText: 'No Content' });
+
     expect(completed).toBe(true);
   });
 

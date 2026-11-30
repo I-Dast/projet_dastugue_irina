@@ -6,6 +6,7 @@ import { provideStore } from '@ngxs/store';
 import { environment } from '../environments/environment';
 import { routes } from './app.routes';
 import { mockBackendInterceptor } from './interceptors/mock-backend.interceptor';
+import { FavoritesState } from './core/states/favorites/favorites.state';
 import { AuthState } from './store/auth.state';
 import { PollutionsState } from './store/pollutions.state';
 
@@ -17,8 +18,8 @@ export const appConfig: ApplicationConfig = {
       withInterceptors(environment.useMock ? [mockBackendInterceptor] : []),
     ),
     provideStore(
-      [PollutionsState, AuthState],
-      withNgxsStoragePlugin({ keys: ['auth'] }),
+      [PollutionsState, AuthState, FavoritesState],
+      withNgxsStoragePlugin({ keys: ['auth', 'favorites'] }),
     ),
     // Active la navigation déclarée dans app.routes.ts.
     provideRouter(routes),

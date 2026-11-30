@@ -40,7 +40,8 @@
       @if (!isEditing()) {
         <div class="detail-actions">
           @if (item.id !== undefined) {
-            <button type="button" (click)="startEditing()">Modifier</button>
+            <app-favorite-button [pollution]="item" />
+            <button class="button-edit" type="button" (click)="startEditing()">Modifier</button>
             <button
               class="button-danger"
               type="button"

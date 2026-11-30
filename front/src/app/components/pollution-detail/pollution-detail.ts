@@ -6,10 +6,17 @@ import { Pollution, TypePollution, TYPES_POLLUTION } from '../../models/pollutio
 import { PollutionLevelPipe } from '../../pipes/pollution-level.pipe';
 import { GeolocationService } from '../../services/geolocation.service';
 import { PollutionService } from '../../services/pollution.service';
+import { FavoriteButton } from '../favorite-button/favorite-button';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [HighlightPollutionDirective, PollutionLevelPipe, ReactiveFormsModule, RouterLink],
+  imports: [
+    FavoriteButton,
+    HighlightPollutionDirective,
+    PollutionLevelPipe,
+    ReactiveFormsModule,
+    RouterLink,
+  ],
   selector: 'app-pollution-detail',
   styleUrl: './pollution-detail.css',
   templateUrl: './pollution-detail.html',
