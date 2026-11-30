@@ -17,10 +17,11 @@ export const routes: Routes = [
     canActivate: [authGuard],
   },
   {
-    path: 'favorites',
+    path: 'favoris',
     loadComponent: () => import('./components/favorites/favorites').then((m) => m.Favorites),
     canActivate: [authGuard],
   },
+  { path: 'favorites', redirectTo: 'favoris' },
   {
     path: 'pollutions',
     loadComponent: () => import('./components/pollution-list/pollution-list').then((m) => m.PollutionList),

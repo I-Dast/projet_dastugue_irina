@@ -231,6 +231,12 @@ button:disabled {
   gap: 1rem;
 }
 
+.pollution-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
 .pollution-type {
   display: inline-flex;
   align-items: center;

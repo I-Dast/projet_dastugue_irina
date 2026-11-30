@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterOutlet } from '@angular/router';
+import { Store } from '@ngxs/store';
 import { UserService } from './services/user.service';
+import { FavoritesState } from './core/states/favorites/favorites.state';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -12,6 +14,8 @@ import { UserService } from './services/user.service';
 export class App {
   readonly userService = inject(UserService);
   private readonly router = inject(Router);
+  private readonly store = inject(Store);
+  readonly favoriteCount = this.store.selectSignal(FavoritesState.countFavorites);
   readonly logoutWaveVisible = signal(false);
   readonly logoutWaveX = signal(0);
   readonly logoutWaveY = signal(0);

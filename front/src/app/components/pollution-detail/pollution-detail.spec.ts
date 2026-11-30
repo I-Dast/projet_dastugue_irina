@@ -5,6 +5,8 @@ import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { provideRouter } from '@angular/router';
 import { GeolocationService } from '../../services/geolocation.service';
 import { environment } from '../../../environments/environment';
+import { FavoritesState } from '../../core/states/favorites/favorites.state';
+import { provideStore } from '@ngxs/store';
 import { PollutionDetail } from './pollution-detail';
 
 describe('PollutionDetail', () => {
@@ -19,6 +21,7 @@ describe('PollutionDetail', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter([]),
+        provideStore([FavoritesState]),
         {
           provide: ActivatedRoute,
           useValue: { snapshot: { paramMap: convertToParamMap({ id: '1' }) } },
@@ -98,7 +101,7 @@ describe('PollutionDetail', () => {
     httpTestingController.expectOne(`${endpoint}/1`).flush(pollution);
     fixture.detectChanges();
 
-    fixture.nativeElement.querySelector('button').click();
+    fixture.nativeElement.querySelector('.button-edit').click();
     fixture.detectChanges();
     const component = fixture.componentInstance;
     component.editForm.patchValue({ titreDeclarationDePollution: 'Pollution modifiée' });

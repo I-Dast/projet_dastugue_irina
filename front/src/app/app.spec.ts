@@ -1,8 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { Router, provideRouter } from '@angular/router';
-import { provideStore } from '@ngxs/store';
+import { provideStore, Store } from '@ngxs/store';
 import { App } from './app';
+import { AddFavorite } from './core/states/favorites/favorites.actions';
+import { FavoritesState } from './core/states/favorites/favorites.state';
 import { UserService } from './services/user.service';
 import { AuthState } from './store/auth.state';
 
@@ -10,7 +12,11 @@ describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideHttpClient(), provideRouter([]), provideStore([AuthState])],
+      providers: [
+        provideHttpClient(),
+        provideRouter([]),
+        provideStore([AuthState, FavoritesState]),
+      ],
     }).compileComponents();
   });
 
@@ -44,8 +50,26 @@ describe('App', () => {
       .toBe('Accueil');
     expect(fixture.nativeElement.querySelector('a[routerLink="/account"]')?.getAttribute('aria-label'))
       .toBe('Mon compte');
-    expect(fixture.nativeElement.querySelector('a[routerLink="/favorites"]')?.getAttribute('aria-label'))
-      .toBe('Mes favoris');
+    const favoritesLink: HTMLAnchorElement | null =
+      fixture.nativeElement.querySelector('a[routerLink="/favoris"]');
+    expect(favoritesLink?.getAttribute('aria-label')).toBe('Mes favoris, 0');
+    expect(favoritesLink?.querySelector('.favorites-count')?.textContent).toBe('0');
+    TestBed.inject(Store).dispatch(
+      new AddFavorite({
+        id: 12,
+        titreDeclarationDePollution: 'Déchets sur les berges',
+        typePollution: 'Plastique',
+        description: 'Des déchets sont visibles près de la berge.',
+        dateObservation: '2026-11-30',
+        lieu: 'Strasbourg',
+        latitude: 48.58,
+        longitude: 7.75,
+        photoUrl: '',
+      }),
+    );
+    fixture.detectChanges();
+    expect(favoritesLink?.getAttribute('aria-label')).toBe('Mes favoris, 1');
+    expect(favoritesLink?.querySelector('.favorites-count')?.textContent).toBe('1');
     app.showLogoutWave({
       pointerType: 'mouse',
       clientX: 120,

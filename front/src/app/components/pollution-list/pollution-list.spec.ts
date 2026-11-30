@@ -8,6 +8,7 @@ import { provideRouter } from '@angular/router';
 import { withNgxsStoragePlugin } from '@ngxs/storage-plugin';
 import { provideStore } from '@ngxs/store';
 import { environment } from '../../../environments/environment';
+import { FavoritesState } from '../../core/states/favorites/favorites.state';
 import { PollutionsState } from '../../store/pollutions.state';
 import { PollutionList } from './pollution-list';
 
@@ -25,8 +26,8 @@ describe('PollutionList', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideStore(
-          [PollutionsState],
-          withNgxsStoragePlugin({ keys: [PollutionsState] }),
+          [PollutionsState, FavoritesState],
+          withNgxsStoragePlugin({ keys: [PollutionsState, FavoritesState] }),
         ),
       ],
     }).compileComponents();

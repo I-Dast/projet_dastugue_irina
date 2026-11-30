@@ -46,6 +46,27 @@
   outline-offset: 3px;
 }
 
+.navigation-button--favorites {
+  position: relative;
+}
+
+.favorites-count {
+  position: absolute;
+  top: -0.15rem;
+  right: -0.15rem;
+  display: grid;
+  min-width: 1.15rem;
+  height: 1.15rem;
+  padding: 0 0.15rem;
+  place-items: center;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  color: #fff;
+  background: #466b4a;
+  font-size: 0.68rem;
+  line-height: 1;
+}
+
 /* Dimensionne et dessine les icônes SVG avec la couleur des boutons. */
 .navigation-button svg {
   width: 1.65rem;

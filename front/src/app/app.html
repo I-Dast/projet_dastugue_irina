@@ -15,10 +15,16 @@
           <path d="M20 21a8 8 0 0 0-16 0M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z" />
         </svg>
       </a>
-      <a class="navigation-button" routerLink="/favorites" aria-label="Mes favoris" title="Mes favoris">
+      <a
+        class="navigation-button navigation-button--favorites"
+        routerLink="/favoris"
+        [attr.aria-label]="'Mes favoris, ' + favoriteCount()"
+        [title]="'Mes favoris (' + favoriteCount() + ')'"
+      >
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
           <path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z" />
         </svg>
+        <span class="favorites-count" aria-hidden="true">{{ favoriteCount() }}</span>
       </a>
       <button
         class="navigation-button logout-button"

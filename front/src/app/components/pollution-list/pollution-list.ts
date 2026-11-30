@@ -8,10 +8,11 @@ import { Pollution, TypePollution, TYPES_POLLUTION } from '../../models/pollutio
 import { PollutionLevelPipe } from '../../pipes/pollution-level.pipe';
 import { DeletePollution, LoadPollutions } from '../../store/pollutions.actions';
 import { PollutionsState } from '../../store/pollutions.state';
+import { FavoriteButton } from '../favorite-button/favorite-button';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AsyncPipe, HighlightPollutionDirective, PollutionLevelPipe, RouterLink],
+  imports: [AsyncPipe, FavoriteButton, HighlightPollutionDirective, PollutionLevelPipe, RouterLink],
   selector: 'app-pollution-list',
   styleUrl: './pollution-list.css',
   templateUrl: './pollution-list.html',

@@ -55,3 +55,66 @@ h1 {
 .empty-state {
   margin-bottom: 0;
 }
+
+.clear-favorites-button {
+  min-height: 2.75rem;
+  margin-bottom: 1rem;
+  padding: 0.6rem 0.9rem;
+  border: 0;
+  border-radius: 9px;
+  color: #fff;
+  background: #9b3030;
+  font: inherit;
+  cursor: pointer;
+}
+
+.clear-favorites-button:hover {
+  background: #792424;
+}
+
+.clear-favorites-button:focus-visible,
+.detail-link:focus-visible {
+  outline: 3px solid #466b4a;
+  outline-offset: 3px;
+}
+
+.favorite-list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.favorite-list li {
+  padding: 1rem;
+  border: 1px solid #d8ddc8;
+  border-radius: 11px;
+  background: #fff;
+}
+
+.favorite-list__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.favorite-list h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.favorite-list p {
+  margin: 0.75rem 0;
+}
+
+.favorite-list__meta {
+  color: #6b7280;
+  font-size: 0.85rem;
+}
+
+.detail-link {
+  display: inline-block;
+  color: #466b4a;
+}
