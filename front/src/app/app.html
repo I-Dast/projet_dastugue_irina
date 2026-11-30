@@ -4,20 +4,32 @@
   (pointerleave)="resetBackgroundPointer($event)"
 >
   @if (userService.isAuthenticated()) {
-    <button
-      class="logout-button"
-      type="button"
-      aria-label="Se déconnecter"
-      title="Se déconnecter"
-      (pointerenter)="showLogoutWave($event)"
-      (pointermove)="moveLogoutWave($event)"
-      (pointerleave)="hideLogoutWave()"
-      (click)="logout()"
-    >
-      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-        <path d="M12 2a10 10 0 1 0 0 20M9 12h11m-5-5 5 5-5 5" />
-      </svg>
-    </button>
+    <nav class="user-navigation" aria-label="Navigation du compte">
+      <a class="navigation-button" routerLink="/account" aria-label="Mon compte" title="Mon compte">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M20 21a8 8 0 0 0-16 0M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z" />
+        </svg>
+      </a>
+      <a class="navigation-button" routerLink="/favorites" aria-label="Mes favoris" title="Mes favoris">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z" />
+        </svg>
+      </a>
+      <button
+        class="navigation-button logout-button"
+        type="button"
+        aria-label="Se déconnecter"
+        title="Se déconnecter"
+        (pointerenter)="showLogoutWave($event)"
+        (pointermove)="moveLogoutWave($event)"
+        (pointerleave)="hideLogoutWave()"
+        (click)="logout()"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M12 2a10 10 0 1 0 0 20M9 12h11m-5-5 5 5-5 5" />
+        </svg>
+      </button>
+    </nav>
   }
   @if (logoutWaveVisible()) {
     <span

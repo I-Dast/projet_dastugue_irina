@@ -1,6 +1,6 @@
 export const environment = {
   production: true,
   useMock: false,
-  apiBaseUrl: 'https://pollution-api-yqjx.onrender.com',
-  apiUrl: 'https://pollution-api-yqjx.onrender.com',
+  apiBaseUrl: 'https://pollution-api-zhwb.onrender.com',
+  apiUrl: 'https://pollution-api-zhwb.onrender.com',
 };

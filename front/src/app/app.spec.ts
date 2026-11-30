@@ -39,6 +39,10 @@ describe('App', () => {
       fixture.nativeElement.querySelector('.logout-button');
     expect(button).not.toBeNull();
     expect(button?.getAttribute('aria-label')).toBe('Se déconnecter');
+    expect(fixture.nativeElement.querySelector('a[routerLink="/account"]')?.getAttribute('aria-label'))
+      .toBe('Mon compte');
+    expect(fixture.nativeElement.querySelector('a[routerLink="/favorites"]')?.getAttribute('aria-label'))
+      .toBe('Mes favoris');
     button?.click();
     fixture.detectChanges();
 

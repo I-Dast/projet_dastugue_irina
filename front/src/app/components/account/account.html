@@ -1,0 +1,73 @@
+<main class="page">
+  <header class="page-header">
+    <p class="eyebrow">Espace personnel</p>
+    <h1>Mon compte</h1>
+    <p>Consultez et modifiez les informations associées à votre compte.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="account-title">
+    <h2 id="account-title">Informations personnelles</h2>
+    @if (errorMessage()) {
+      <p class="message message--error" role="alert">{{ errorMessage() }}</p>
+    }
+    @if (successMessage()) {
+      <p class="message message--success" role="status">{{ successMessage() }}</p>
+    }
+    @if (user()) {
+      <dl class="profile">
+        @for (field of fields; track field.key) {
+          <div class="profile-row">
+            <dt>{{ field.label }}</dt>
+            <dd>
+              @if (editingField() === field.key) {
+                <input
+                  class="profile-input"
+                  [id]="'profile-' + field.key"
+                  [type]="field.inputType"
+                  [value]="editValue()"
+                  [attr.aria-label]="field.label"
+                  [disabled]="isSaving()"
+                  (input)="updateEditValue($event)"
+                  (keydown.enter)="saveField(field.key)"
+                  (keydown.escape)="cancelEdit()"
+                >
+                <button
+                  class="field-action field-action--save"
+                  type="button"
+                  [disabled]="isSaving()"
+                  [attr.aria-label]="'Enregistrer ' + field.label"
+                  (click)="saveField(field.key)"
+                >
+                  {{ isSaving() ? 'Enregistrement…' : 'Enregistrer' }}
+                </button>
+                <button
+                  class="field-action"
+                  type="button"
+                  [disabled]="isSaving()"
+                  (click)="cancelEdit()"
+                >
+                  Annuler
+                </button>
+              } @else {
+                <span>{{ user()?.[field.key] || (field.key === 'telephone' ? 'Non renseigné' : '') }}</span>
+                <button
+                  class="edit-button"
+                  type="button"
+                  [attr.aria-label]="'Modifier ' + field.label"
+                  [title]="'Modifier ' + field.label"
+                  (click)="editField(field.key)"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="m15 5 4 4M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20Z" />
+                  </svg>
+                </button>
+              }
+            </dd>
+          </div>
+        }
+      </dl>
+    } @else {
+      <p class="empty-state">Les informations du profil ne sont pas disponibles pour cette session.</p>
+    }
+  </section>
+</main>
