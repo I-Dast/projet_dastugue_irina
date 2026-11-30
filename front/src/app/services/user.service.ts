@@ -27,7 +27,7 @@ export interface UserCredentials {
 }
 
 export type UserProfileUpdate = Partial<
-  Pick<UserProfile, 'login' | 'nom' | 'prenom' | 'email' | 'telephone'>
+  Pick<UserProfile, 'nom' | 'prenom' | 'email' | 'telephone'>
 >;
 
 // Profil public partagé par les réponses utilisateur ; aucun mot de passe n'est exposé.
@@ -80,14 +80,19 @@ export class UserService {
   }
 
   updateProfile(update: UserProfileUpdate): Observable<UserProfile> {
-    const token = sessionStorage.getItem(USER_TOKEN_KEY);
-    const headers = token
-      ? new HttpHeaders({ Authorization: `Bearer ${token}` })
-      : new HttpHeaders();
-
     return this.http
-      .patch<UserProfile>(`${this.usersEndpoint}/me`, update, { headers })
+      .patch<UserProfile>(`${this.usersEndpoint}/me`, update, {
+        headers: this.userHeaders(),
+      })
       .pipe(tap((user) => this.store.dispatch(new Login(user))));
+  }
+
+  changePassword(currentPassword: string, newPassword: string): Observable<void> {
+    return this.http.patch<void>(
+      `${this.usersEndpoint}/me/password`,
+      { currentPassword, newPassword },
+      { headers: this.userHeaders() },
+    );
   }
 
   startSession(user: AuthenticationResponse): void {
@@ -130,6 +135,13 @@ export class UserService {
 
   private adminHeaders(): HttpHeaders {
     const token = sessionStorage.getItem(ADMIN_TOKEN_KEY);
+    return token
+      ? new HttpHeaders({ Authorization: `Bearer ${token}` })
+      : new HttpHeaders();
+  }
+
+  private userHeaders(): HttpHeaders {
+    const token = sessionStorage.getItem(USER_TOKEN_KEY);
     return token
       ? new HttpHeaders({ Authorization: `Bearer ${token}` })
       : new HttpHeaders();

@@ -17,6 +17,7 @@ export class App {
   readonly logoutWaveY = signal(0);
 
   logout(): void {
+    this.hideLogoutWave();
     this.userService.endSession();
     void this.router.navigateByUrl('/login');
   }

@@ -5,6 +5,11 @@
 >
   @if (userService.isAuthenticated()) {
     <nav class="user-navigation" aria-label="Navigation du compte">
+      <a class="navigation-button" routerLink="/pollutions" aria-label="Accueil" title="Accueil">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="m3 10.5 9-7.5 9 7.5M5 9v12h14V9M9 21v-7h6v7" />
+        </svg>
+      </a>
       <a class="navigation-button" routerLink="/account" aria-label="Mon compte" title="Mon compte">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
           <path d="M20 21a8 8 0 0 0-16 0M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z" />

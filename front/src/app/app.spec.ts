@@ -21,6 +21,7 @@ describe('App', () => {
 
   it('shows the logout icon for a signed-in user and hides it after logout', () => {
     const fixture = TestBed.createComponent(App);
+    const app = fixture.componentInstance;
     const users = TestBed.inject(UserService);
     const router = TestBed.inject(Router);
     const navigateSpy = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
@@ -39,15 +40,26 @@ describe('App', () => {
       fixture.nativeElement.querySelector('.logout-button');
     expect(button).not.toBeNull();
     expect(button?.getAttribute('aria-label')).toBe('Se déconnecter');
+    expect(fixture.nativeElement.querySelector('a[routerLink="/pollutions"]')?.getAttribute('aria-label'))
+      .toBe('Accueil');
     expect(fixture.nativeElement.querySelector('a[routerLink="/account"]')?.getAttribute('aria-label'))
       .toBe('Mon compte');
     expect(fixture.nativeElement.querySelector('a[routerLink="/favorites"]')?.getAttribute('aria-label'))
       .toBe('Mes favoris');
+    app.showLogoutWave({
+      pointerType: 'mouse',
+      clientX: 120,
+      clientY: 80,
+    } as PointerEvent);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.logout-wave')).not.toBeNull();
+
     button?.click();
     fixture.detectChanges();
 
     expect(users.isAuthenticated()).toBe(false);
     expect(fixture.nativeElement.querySelector('.logout-button')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.logout-wave')).toBeNull();
     expect(navigateSpy).toHaveBeenCalledWith('/login');
   });
 

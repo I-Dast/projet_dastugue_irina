@@ -11,6 +11,7 @@ export default (app: Application): void => {
   router.get("/", requireAdmin, userController.getAll);
   router.post("/", userController.create);
   router.patch("/me", requireUser, userController.updateCurrent);
+  router.patch("/me/password", requireUser, userController.changePassword);
   router.delete("/:id", requireAdmin, userController.remove);
   app.use("/api/users", router);
 };

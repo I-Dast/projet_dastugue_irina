@@ -23,7 +23,12 @@ interface UserCredentials {
   password: string;
 }
 
-type EditableUserField = "login" | "nom" | "prenom" | "email" | "telephone";
+interface PasswordChangeRequest {
+  currentPassword: string;
+  newPassword: string;
+}
+
+type EditableUserField = "nom" | "prenom" | "email" | "telephone";
 type UserProfileUpdate = Partial<Record<EditableUserField, string>>;
 
 // Liste les comptes sans jamais inclure les hashes de mots de passe dans la réponse.
@@ -205,6 +210,34 @@ export const updateCurrent = async (req: Request, res: Response): Promise<void> 
   }
 };
 
+// Remplace le hash uniquement après vérification du mot de passe actuel.
+export const changePassword = async (req: Request, res: Response): Promise<void> => {
+  const passwordChange = parsePasswordChangeRequest(req.body);
+  if (!passwordChange) {
+    res.status(400).json({ message: "Le nouveau mot de passe doit contenir au moins 8 caractères." });
+    return;
+  }
+
+  try {
+    const user = await Users.findByPk(res.locals.userId);
+    if (!user) {
+      res.status(404).json({ message: "Ce compte utilisateur n'existe plus." });
+      return;
+    }
+
+    if (!(await verifyPassword(passwordChange.currentPassword, user.passwordHash))) {
+      res.status(401).json({ message: "Le mot de passe actuel est incorrect." });
+      return;
+    }
+
+    await user.update({ passwordHash: await hashPassword(passwordChange.newPassword) });
+    res.status(204).send();
+  } catch (error: unknown) {
+    console.error("Erreur lors de la modification du mot de passe :", error);
+    res.status(500).json({ message: "Impossible de modifier le mot de passe." });
+  }
+};
+
 // Vérifie le format et les champs obligatoires même si l'API est appelée sans passer par Angular.
 function parseSignupRequest(value: unknown): UserSignupRequest | null {
   if (typeof value !== "object" || value === null) {
@@ -262,7 +295,6 @@ function parseUserProfileUpdate(value: unknown): UserProfileUpdate | null {
   const body = value as Record<string, unknown>;
   const fields = Object.keys(body);
   const editableFields = new Set<EditableUserField>([
-    "login",
     "nom",
     "prenom",
     "email",
@@ -285,12 +317,6 @@ function parseUserProfileUpdate(value: unknown): UserProfileUpdate | null {
     }
 
     switch (field) {
-      case "login":
-        if (trimmedValue.length < 3) {
-          return null;
-        }
-        updates.login = trimmedValue;
-        break;
       case "nom":
         updates.nom = trimmedValue;
         break;
@@ -312,6 +338,28 @@ function parseUserProfileUpdate(value: unknown): UserProfileUpdate | null {
   }
 
   return updates;
+}
+
+function parsePasswordChangeRequest(value: unknown): PasswordChangeRequest | null {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    return null;
+  }
+
+  const body = value as Record<string, unknown>;
+  if (
+    Object.keys(body).length !== 2 ||
+    typeof body.currentPassword !== "string" ||
+    body.currentPassword.length === 0 ||
+    typeof body.newPassword !== "string" ||
+    body.newPassword.length < 8
+  ) {
+    return null;
+  }
+
+  return {
+    currentPassword: body.currentPassword,
+    newPassword: body.newPassword
+  };
 }
 
 // Vérifie le format minimal des identifiants avant toute recherche en base.
@@ -387,4 +435,12 @@ function toPublicUser(user: UserInstance) {
   };
 }
 
-export default { create, getAll, remove, authenticate, updateCurrent, ensureAdminAccount };
+export default {
+  create,
+  getAll,
+  remove,
+  authenticate,
+  updateCurrent,
+  changePassword,
+  ensureAdminAccount
+};

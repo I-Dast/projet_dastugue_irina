@@ -58,6 +58,92 @@ h1 {
   margin: 0;
 }
 
+.password-section {
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid #e4e7df;
+}
+
+.password-section h3 {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+}
+
+.password-display {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.password-form {
+  display: grid;
+  width: min(100%, 28rem);
+  gap: 0.5rem;
+}
+
+.password-form label {
+  margin-top: 0.5rem;
+  color: #4b5563;
+  font-size: 0.9rem;
+}
+
+.password-form input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 2.8rem 0.5rem 0.7rem;
+  border: 1px solid #aeb8a1;
+  border-radius: 7px;
+  font: inherit;
+}
+
+.password-input-wrapper {
+  position: relative;
+}
+
+.password-visibility-button {
+  position: absolute;
+  top: 50%;
+  right: 0.35rem;
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  padding: 0.35rem;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  color: #466b4a;
+  background: transparent;
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.password-visibility-button:hover {
+  background: #edf3d5;
+}
+
+.password-visibility-button:focus-visible {
+  outline: 3px solid #466b4a;
+  outline-offset: 2px;
+}
+
+.password-visibility-button svg {
+  width: 1.2rem;
+  height: 1.2rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.password-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
 .profile > div {
   display: grid;
   grid-template-columns: minmax(9rem, 1fr) 3fr;

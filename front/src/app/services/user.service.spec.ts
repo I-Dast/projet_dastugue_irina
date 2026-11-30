@@ -111,6 +111,28 @@ describe('UserService', () => {
     expect(sessionStorage.getItem(USER_TOKEN_KEY)).toBe('signed-user-token');
   });
 
+  it('changes the password with the signed-in user token', () => {
+    service.startSession({ ...userProfile, accessToken: 'signed-user-token' });
+    let completed = false;
+
+    service.changePassword('current-pass', 'new-pass-123').subscribe({
+      complete: () => {
+        completed = true;
+      },
+    });
+
+    const request = httpTesting.expectOne(`${apiEndpoint}/users/me/password`);
+    expect(request.request.method).toBe('PATCH');
+    expect(request.request.body).toEqual({
+      currentPassword: 'current-pass',
+      newPassword: 'new-pass-123',
+    });
+    expect(request.request.headers.get('Authorization')).toBe('Bearer signed-user-token');
+    request.flush(null, { status: 204, statusText: 'No Content' });
+
+    expect(completed).toBe(true);
+  });
+
   it('posts credentials to the fictitious authentication endpoint', () => {
     const credentials: UserCredentials = {
       login: userProfile.login,

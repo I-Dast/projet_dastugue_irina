@@ -227,10 +227,16 @@ test('user profile PATCH updates only allowed fields for the authenticated accou
   assert.equal(response.body.passwordHash, undefined);
 });
 
-test('user profile PATCH rejects attempts to change privileged fields', async () => {
+test('user profile PATCH rejects attempts to change the login or privileged fields', async () => {
   const findByPk = mock.method(db.users, 'findByPk');
   const response = createResponse();
   response.locals = { userId: publicUser.id };
+
+  await userController.updateCurrent(
+    { body: { login: 'new-login' } },
+    response
+  );
+  assert.equal(response.statusCode, 400);
 
   await userController.updateCurrent(
     { body: { isAdmin: true } },
@@ -239,6 +245,54 @@ test('user profile PATCH rejects attempts to change privileged fields', async ()
 
   assert.equal(response.statusCode, 400);
   assert.equal(findByPk.mock.callCount(), 0);
+});
+
+test('password PATCH verifies the current password and stores a new hash', async () => {
+  const salt = Buffer.alloc(16, 5);
+  const oldHash = `scrypt:${salt.toString('hex')}:${scryptSync('current-pass', salt, 64).toString('hex')}`;
+  const user = {
+    id: publicUser.id,
+    passwordHash: oldHash,
+    async update(values) {
+      Object.assign(this, values);
+    }
+  };
+  mock.method(db.users, 'findByPk', async () => user);
+  const response = createResponse();
+  response.locals = { userId: publicUser.id };
+
+  await userController.changePassword(
+    { body: { currentPassword: 'current-pass', newPassword: 'new-pass-123' } },
+    response
+  );
+
+  assert.equal(response.statusCode, 204);
+  assert.notEqual(user.passwordHash, oldHash);
+  const [, newSaltHex, newHashHex] = user.passwordHash.split(':');
+  assert.equal(
+    scryptSync('new-pass-123', Buffer.from(newSaltHex, 'hex'), 64).toString('hex'),
+    newHashHex
+  );
+});
+
+test('password PATCH rejects an incorrect current password without updating the account', async () => {
+  const salt = Buffer.alloc(16, 6);
+  const user = {
+    id: publicUser.id,
+    passwordHash: `scrypt:${salt.toString('hex')}:${scryptSync('current-pass', salt, 64).toString('hex')}`,
+    update: mock.fn()
+  };
+  mock.method(db.users, 'findByPk', async () => user);
+  const response = createResponse();
+  response.locals = { userId: publicUser.id };
+
+  await userController.changePassword(
+    { body: { currentPassword: 'wrong-password', newPassword: 'new-pass-123' } },
+    response
+  );
+
+  assert.equal(response.statusCode, 401);
+  assert.equal(user.update.mock.callCount(), 0);
 });
 
 test('mock authentication returns 401 when the login does not exist', async () => {
