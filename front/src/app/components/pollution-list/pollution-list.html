@@ -95,16 +95,21 @@
             <li>
               <div class="pollution-heading">
                 <h3>{{ pollution.titreDeclarationDePollution }}</h3>
-                <span class="pollution-type">
-                  <span class="badge">{{ pollution.typePollution }}</span>
-                  @if (pollution.indiceDangerosite !== undefined && pollution.indiceDangerosite !== null) {
-                    <span
-                      class="danger-indicator"
-                      [appHighlightPollution]="pollution.indiceDangerosite"
-                      aria-hidden="true"
-                    ></span>
+                <div class="pollution-card-actions">
+                  @if (pollution.id !== undefined) {
+                    <app-favorite-button [pollution]="pollution" />
                   }
-                </span>
+                  <span class="pollution-type">
+                    <span class="badge">{{ pollution.typePollution }}</span>
+                    @if (pollution.indiceDangerosite !== undefined && pollution.indiceDangerosite !== null) {
+                      <span
+                        class="danger-indicator"
+                        [appHighlightPollution]="pollution.indiceDangerosite"
+                        aria-hidden="true"
+                      ></span>
+                    }
+                  </span>
+                </div>
               </div>
               <p>{{ pollution.description }}</p>
               <p class="pollution-meta">{{ pollution.lieu }} · {{ pollution.dateObservation }}</p>

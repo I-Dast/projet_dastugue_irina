@@ -60,3 +60,9 @@ Après connexion avec ce compte, l'application ouvre `/admin/users`. Cette page
 permet de consulter les comptes et de supprimer les comptes ordinaires. Les
 routes API de liste et de suppression sont protégées côté serveur ; le compte
 administrateur ne peut pas être supprimé depuis cette interface.
+
+## Changement de mot de passe
+
+Un utilisateur connecté peut envoyer `PATCH /api/users/me/password` avec son
+mot de passe actuel et un nouveau mot de passe d'au moins 8 caractères. La route
+vérifie le mot de passe actuel, puis stocke uniquement le nouveau hash.

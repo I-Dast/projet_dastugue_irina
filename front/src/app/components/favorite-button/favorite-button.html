@@ -1,0 +1,17 @@
+<button
+  class="favorite-button"
+  type="button"
+  [class.favorite-button--active]="isFavorite()"
+  [attr.aria-pressed]="isFavorite()"
+  [attr.aria-label]="
+    (isFavorite() ? 'Retirer des favoris : ' : 'Ajouter aux favoris : ') +
+    pollution().titreDeclarationDePollution
+  "
+  [title]="isFavorite() ? 'Retirer des favoris' : 'Ajouter aux favoris'"
+  [disabled]="pollution().id === undefined"
+  (click)="toggle()"
+>
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <path d="m12 2.8 2.85 5.78 6.38.93-4.62 4.5 1.09 6.36L12 17.36l-5.7 3 1.09-6.36-4.62-4.5 6.38-.93L12 2.8Z" />
+  </svg>
+</button>

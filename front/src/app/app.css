@@ -4,12 +4,23 @@
   min-height: 100vh;
 }
 
-/* Bouton de déconnexion fixé dans le coin supérieur droit de l’écran. */
-.logout-button {
+/* Barre de navigation du compte fixée dans le coin supérieur droit. */
+.user-navigation {
   position: fixed;
   z-index: 10;
   top: 1.25rem;
   right: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem;
+  border: 1px solid rgb(36 83 40 / 12%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 82%);
+  backdrop-filter: blur(8px);
+}
+
+.navigation-button {
   display: grid;
   width: 48px;
   height: 48px;
@@ -19,31 +30,56 @@
   border-radius: 50%;
   color: #245328;
   background: transparent;
-  box-shadow: none;
+  text-decoration: none;
   cursor: pointer;
 }
 
-/* Assombrit légèrement l’icône au survol sans ajouter de fond au bouton. */
-.logout-button:hover {
+/* Met en évidence chaque action au survol. */
+.navigation-button:hover {
   color: #183d1b;
-  background: transparent;
+  background: rgb(36 83 40 / 8%);
 }
 
-/* Rend le bouton clairement visible lors de la navigation au clavier. */
-.logout-button:focus-visible {
+/* Rend les actions clairement visibles lors de la navigation au clavier. */
+.navigation-button:focus-visible {
   outline: 3px solid #466b4a;
   outline-offset: 3px;
 }
 
-/* Dimensionne et dessine l’icône SVG avec la couleur du bouton. */
-.logout-button svg {
-  width: 2rem;
-  height: 2rem;
+.navigation-button--favorites {
+  position: relative;
+}
+
+.favorites-count {
+  position: absolute;
+  top: -0.15rem;
+  right: -0.15rem;
+  display: grid;
+  min-width: 1.15rem;
+  height: 1.15rem;
+  padding: 0 0.15rem;
+  place-items: center;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  color: #fff;
+  background: #466b4a;
+  font-size: 0.68rem;
+  line-height: 1;
+}
+
+/* Dimensionne et dessine les icônes SVG avec la couleur des boutons. */
+.navigation-button svg {
+  width: 1.65rem;
+  height: 1.65rem;
   fill: none;
   stroke: currentColor;
   stroke-linecap: round;
   stroke-linejoin: round;
-  stroke-width: 2.6;
+  stroke-width: 1.8;
+}
+
+.logout-button svg {
+  stroke-width: 2.4;
 }
 
 /* La salutation est masquée par défaut, notamment sur les appareils tactiles. */

@@ -1,0 +1,35 @@
+<main class="page">
+  <header class="page-header">
+    <p class="eyebrow">Espace personnel</p>
+    <h1>Mes favoris</h1>
+    <p>Retrouvez ici les pollutions que vous choisirez de garder.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="favorites-title">
+    <h2 id="favorites-title">Pollutions favorites</h2>
+    @if (favorites().length === 0) {
+      <p class="empty-state">Aucun favori enregistré</p>
+    } @else {
+      <button class="clear-favorites-button" type="button" (click)="clearFavorites()">
+        Vider tous mes favoris
+      </button>
+      <ul class="favorite-list">
+        @for (pollution of favorites(); track pollution.id) {
+          <li>
+            <div class="favorite-list__heading">
+              <h3>{{ pollution.titreDeclarationDePollution }}</h3>
+              <app-favorite-button [pollution]="pollution" />
+            </div>
+            <p>{{ pollution.description }}</p>
+            <p class="favorite-list__meta">
+              {{ pollution.typePollution }} · {{ pollution.lieu }} · {{ pollution.dateObservation }}
+            </p>
+            @if (pollution.id !== undefined) {
+              <a class="detail-link" [routerLink]="['/pollutions', pollution.id]">Voir le détail</a>
+            }
+          </li>
+        }
+      </ul>
+    }
+  </section>
+</main>

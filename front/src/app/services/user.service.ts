@@ -1,10 +1,15 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import { Store } from '@ngxs/store';
-import { Observable } from 'rxjs';
+import { Observable, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { Login, Logout } from '../store/auth.actions';
-import { ADMIN_TOKEN_KEY, hasStoredSession, USER_SESSION_KEY } from './auth-session';
+import {
+  ADMIN_TOKEN_KEY,
+  hasStoredSession,
+  USER_SESSION_KEY,
+  USER_TOKEN_KEY,
+} from './auth-session';
 
 /** Champs effectivement envoyés à l'API ; les données personnelles non nécessaires en sont exclues. */
 export interface SignupRequest {
@@ -20,6 +25,10 @@ export interface UserCredentials {
   login: string;
   password: string;
 }
+
+export type UserProfileUpdate = Partial<
+  Pick<UserProfile, 'nom' | 'prenom' | 'email' | 'telephone'>
+>;
 
 // Profil public partagé par les réponses utilisateur ; aucun mot de passe n'est exposé.
 export interface UserProfile {
@@ -70,11 +79,32 @@ export class UserService {
     return this.http.post<AuthenticationResponse>(this.authEndpoint, credentials);
   }
 
+  updateProfile(update: UserProfileUpdate): Observable<UserProfile> {
+    return this.http
+      .patch<UserProfile>(`${this.usersEndpoint}/me`, update, {
+        headers: this.userHeaders(),
+      })
+      .pipe(tap((user) => this.store.dispatch(new Login(user))));
+  }
+
+  changePassword(currentPassword: string, newPassword: string): Observable<void> {
+    return this.http.patch<void>(
+      `${this.usersEndpoint}/me/password`,
+      { currentPassword, newPassword },
+      { headers: this.userHeaders() },
+    );
+  }
+
   startSession(user: AuthenticationResponse): void {
     if (user.isAdmin && user.accessToken) {
       sessionStorage.setItem(ADMIN_TOKEN_KEY, user.accessToken);
     } else {
       sessionStorage.removeItem(ADMIN_TOKEN_KEY);
+    }
+    if (user.accessToken) {
+      sessionStorage.setItem(USER_TOKEN_KEY, user.accessToken);
+    } else {
+      sessionStorage.removeItem(USER_TOKEN_KEY);
     }
     sessionStorage.setItem(USER_SESSION_KEY, 'true');
     this.isAuthenticated.set(true);
@@ -97,6 +127,7 @@ export class UserService {
 
   endSession(): void {
     sessionStorage.removeItem(ADMIN_TOKEN_KEY);
+    sessionStorage.removeItem(USER_TOKEN_KEY);
     sessionStorage.removeItem(USER_SESSION_KEY);
     this.isAuthenticated.set(false);
     this.store.dispatch(new Logout());
@@ -104,6 +135,13 @@ export class UserService {
 
   private adminHeaders(): HttpHeaders {
     const token = sessionStorage.getItem(ADMIN_TOKEN_KEY);
+    return token
+      ? new HttpHeaders({ Authorization: `Bearer ${token}` })
+      : new HttpHeaders();
+  }
+
+  private userHeaders(): HttpHeaders {
+    const token = sessionStorage.getItem(USER_TOKEN_KEY);
     return token
       ? new HttpHeaders({ Authorization: `Bearer ${token}` })
       : new HttpHeaders();
