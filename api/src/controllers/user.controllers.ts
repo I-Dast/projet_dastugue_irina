@@ -4,7 +4,7 @@ import { UniqueConstraintError } from "sequelize";
 import { config } from "../config";
 import db from "../models";
 import type { UserInstance } from "../models/users.model";
-import { createAdminToken } from "./admin-auth";
+import { createAccessToken } from "./token-auth";
 
 const Users = db.users;
 
@@ -98,9 +98,11 @@ export const authenticate = async (req: Request, res: Response): Promise<void> =
     }
 
     const publicUser = toPublicUser(user);
+    const accessToken = createAccessToken(user.id);
+    res.set("Authorization", `Bearer ${accessToken}`);
     res.status(200).json({
       ...publicUser,
-      accessToken: createAdminToken(user.id)
+      accessToken
     });
   } catch (error: unknown) {
     // L'erreur détaillée reste dans les logs serveur ; le client reçoit un message générique.

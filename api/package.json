@@ -19,6 +19,7 @@
     "cors": "^2.8.5",
     "dotenv": "^18.0.9",
     "express": "^4.18.2",
+    "jsonwebtoken": "^9.0.3",
     "pg": "^8.11.3",
     "pg-hstore": "^2.3.4",
     "pg-protocol": "^1.6.0",
@@ -26,6 +27,7 @@
     "typescript": "^5.9.3"
   },
   "devDependencies": {
+    "@types/jsonwebtoken": "^9.0.10",
     "tsx": "^4.23.13"
   }
 }

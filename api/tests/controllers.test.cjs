@@ -2,6 +2,8 @@
 const { afterEach, test, mock } = require('node:test');
 const assert = require('node:assert/strict');
 const { scryptSync } = require('node:crypto');
+const jwt = require('jsonwebtoken');
+const express = require('express');
 
 // Keep model initialization independent of any database URL inherited from the shell.
 delete process.env.DATABASE_URL;
@@ -17,7 +19,11 @@ const pollutionController = require('../dist/controllers/pollution.controllers')
 const userController = require('../dist/controllers/user.controllers');
 const requireAdmin = require('../dist/middleware/require-admin').default;
 const requireUser = require('../dist/middleware/require-user').default;
-const { createAdminToken } = require('../dist/controllers/admin-auth');
+const { config } = require('../dist/config');
+const {
+  createAccessToken,
+  verifyAccessToken
+} = require('../dist/controllers/token-auth');
 
 const pollutionPayload = {
   titreDeclarationDePollution: 'Déchets près du canal',
@@ -49,8 +55,13 @@ function createResponse() {
   return {
     statusCode: undefined,
     body: undefined,
+    headers: {},
     status(code) {
       this.statusCode = code;
+      return this;
+    },
+    set(name, value) {
+      this.headers[name.toLowerCase()] = value;
       return this;
     },
     json(body) {
@@ -323,7 +334,22 @@ test('regular user authentication returns a signed session token', async () => {
 
   assert.equal(response.statusCode, 200);
   assert.equal(typeof response.body.accessToken, 'string');
+  assert.equal(response.headers.authorization, `Bearer ${response.body.accessToken}`);
+  assert.equal(response.body.password, undefined);
   assert.equal(response.body.passwordHash, undefined);
+});
+
+test('login is mounted at the requested URL without removing the frontend URL', () => {
+  const authRoutes = require('../dist/routes/auth.routes').default;
+  const mountedPaths = [];
+
+  authRoutes({
+    use(path) {
+      mountedPaths.push(path);
+    }
+  });
+
+  assert.deepEqual(mountedPaths, ['/api/auth', '/api/utilisateur/login']);
 });
 
 test('admin authentication returns a signed token without exposing the password hash', async () => {
@@ -368,7 +394,7 @@ test('admin middleware rejects a valid token when the account is no longer an ad
   response.locals = {};
 
   await requireAdmin(
-    { get: () => `Bearer ${createAdminToken(8)}` },
+    { get: () => `Bearer ${createAccessToken(8)}` },
     response,
     () => assert.fail('next should not be called')
   );
@@ -384,7 +410,7 @@ test('admin middleware accepts a signed token only for an admin account', async 
   let continued = false;
 
   await requireAdmin(
-    { get: () => `Bearer ${createAdminToken(adminUser.id)}` },
+    { get: () => `Bearer ${createAccessToken(adminUser.id)}` },
     response,
     () => { continued = true; }
   );
@@ -401,7 +427,7 @@ test('user middleware binds a valid session token to its account', async () => {
   let continued = false;
 
   await requireUser(
-    { get: () => `Bearer ${createAdminToken(user.id)}` },
+    { get: () => `Bearer ${createAccessToken(user.id)}` },
     response,
     () => { continued = true; }
   );
@@ -409,4 +435,71 @@ test('user middleware binds a valid session token to its account', async () => {
   assert.equal(findByPk.mock.calls[0].arguments[0], user.id);
   assert.equal(response.locals.userId, user.id);
   assert.equal(continued, true);
+});
+
+test('access tokens are standard JWTs and verify their user id', () => {
+  const token = createAccessToken(publicUser.id);
+
+  assert.equal(token.split('.').length, 3);
+  assert.equal(verifyAccessToken(token), publicUser.id);
+});
+
+test('access token verification rejects altered and expired JWTs', () => {
+  const token = createAccessToken(publicUser.id);
+  const [header, payload, signature] = token.split('.');
+  const alteredToken = `${header}.${payload}.${signature.startsWith('a') ? 'b' : 'a'}${signature.slice(1)}`;
+  const expiredToken = jwt.sign(
+    { sub: publicUser.id },
+    config.authTokenSecret,
+    { algorithm: 'HS256', expiresIn: -1 }
+  );
+
+  assert.equal(verifyAccessToken(alteredToken), null);
+  assert.equal(verifyAccessToken(expiredToken), null);
+});
+
+test('pollution list requires a valid Bearer token', async () => {
+  const pollutionRoutes = require('../dist/routes/pollution.routes').default;
+  mock.method(db.users, 'findByPk', async (id) =>
+    id === publicUser.id ? { id, isAdmin: false } : null
+  );
+  mock.method(db.pollutions, 'findAll', async () => []);
+  const app = express();
+  pollutionRoutes(app);
+  const server = app.listen(0, '127.0.0.1');
+
+  await new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.once('listening', resolve);
+  });
+
+  try {
+    const address = server.address();
+    const url = `http://127.0.0.1:${address.port}/api/pollutions`;
+    const missingHeader = await fetch(url);
+    const invalidScheme = await fetch(url, {
+      headers: { Authorization: 'Token invalid-token' }
+    });
+    const expiredToken = jwt.sign(
+      { sub: publicUser.id },
+      config.authTokenSecret,
+      { algorithm: 'HS256', expiresIn: -1 }
+    );
+    const expiredResponse = await fetch(url, {
+      headers: { Authorization: `Bearer ${expiredToken}` }
+    });
+    const validResponse = await fetch(url, {
+      headers: { Authorization: `Bearer ${createAccessToken(publicUser.id)}` }
+    });
+
+    assert.equal(missingHeader.status, 401);
+    assert.equal(invalidScheme.status, 401);
+    assert.equal(expiredResponse.status, 401);
+    assert.equal(validResponse.status, 200);
+    assert.deepEqual(await validResponse.json(), []);
+  } finally {
+    await new Promise((resolve, reject) => {
+      server.close((error) => error ? reject(error) : resolve());
+    });
+  }
 });

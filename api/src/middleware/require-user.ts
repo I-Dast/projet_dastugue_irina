@@ -1,6 +1,6 @@
 import { NextFunction, Request, Response } from "express";
 import db from "../models";
-import { verifyAdminToken } from "../controllers/admin-auth";
+import { verifyAccessToken } from "../controllers/token-auth";
 
 declare global {
   namespace Express {
@@ -17,7 +17,7 @@ export default async function requireUser(
 ): Promise<void> {
   const authorization = req.get("authorization");
   const match = authorization && /^Bearer ([^\s]+)$/.exec(authorization);
-  const userId = match ? verifyAdminToken(match[1]) : null;
+  const userId = match ? verifyAccessToken(match[1]) : null;
   if (userId === null) {
     res.status(401).json({ message: "Authentification requise." });
     return;
