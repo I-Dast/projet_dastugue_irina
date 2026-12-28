@@ -18,7 +18,7 @@ export class Login {
   private readonly userService = inject(UserService);
 
   readonly form = this.formBuilder.nonNullable.group({
-    login: ['', Validators.required],
+    email: ['', [Validators.required, Validators.email]],
     password: ['', Validators.required],
   });
 
@@ -43,14 +43,18 @@ export class Login {
       .authenticate(credentials)
       .pipe(finalize(() => this.isSubmitting.set(false)))
       .subscribe({
-        next: (user) => {
-          if (user.isAdmin && !user.accessToken) {
-            this.errorMessage.set('La connexion administrateur a échoué.');
+        next: (authentication) => {
+          if (!authentication.accessToken || !authentication.user) {
+            this.errorMessage.set('La connexion a échoué : aucun jeton reçu.');
             return;
           }
 
-          this.userService.startSession(user);
-          if (user.isAdmin) {
+          this.userService.startSession(
+            authentication.user,
+            authentication.accessToken,
+            authentication.refreshToken,
+          );
+          if (authentication.user.isAdmin) {
             void this.router.navigateByUrl('/admin/users');
             return;
           }

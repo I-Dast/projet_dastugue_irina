@@ -37,7 +37,7 @@ describe('authGuard', () => {
       email: 'test@example.com',
       telephone: '',
       isAdmin: false,
-    });
+    }, 'signed-user-token');
 
     expect(store.selectSnapshot(AuthState.isAuthenticated)).toBe(true);
     const result = TestBed.runInInjectionContext(() =>

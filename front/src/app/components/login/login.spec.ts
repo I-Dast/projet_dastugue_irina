@@ -42,20 +42,32 @@ describe('Login', () => {
   });
 
   it('authenticates and navigates to the pollution list', () => {
-    component.form.setValue({ login: 'ada.lovelace', password: 'password123' });
+    component.form.setValue({ email: 'ada@example.com', password: 'password123' });
 
     const router = TestBed.inject(Router);
     const userService = TestBed.inject(UserService);
     const navigateSpy = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
     component.submit();
 
-    const request = httpTesting.expectOne('http://localhost:3000/api/auth');
+    const request = httpTesting.expectOne('http://localhost:3000/api/auth/login');
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual({
-      login: 'ada.lovelace',
+      email: 'ada@example.com',
       password: 'password123',
     });
-    request.flush({ id: 1, isAdmin: false });
+    request.flush({
+      accessToken: 'signed-access-token',
+      refreshToken: 'signed-refresh-token',
+      user: {
+        id: 1,
+        login: 'ada.lovelace',
+        nom: 'Lovelace',
+        prenom: 'Ada',
+        email: 'ada@example.com',
+        telephone: '',
+        isAdmin: false,
+      },
+    });
 
     expect(navigateSpy).toHaveBeenCalledWith('/pollutions');
     expect(userService.isAuthenticated()).toBe(true);
@@ -63,10 +75,10 @@ describe('Login', () => {
   });
 
   it('shows the authentication error returned by the API', () => {
-    component.form.setValue({ login: 'ada.lovelace', password: 'wrong-password' });
+    component.form.setValue({ email: 'ada@example.com', password: 'wrong-password' });
     component.submit();
 
-    const request = httpTesting.expectOne('http://localhost:3000/api/auth');
+    const request = httpTesting.expectOne('http://localhost:3000/api/auth/login');
     request.flush(
       { message: 'Login ou mot de passe incorrect.' },
       { status: 401, statusText: 'Unauthorized' },

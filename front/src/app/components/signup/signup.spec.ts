@@ -86,7 +86,6 @@ describe('Signup', () => {
     });
 
     const router = TestBed.inject(Router);
-    const userService = TestBed.inject(UserService);
     const navigateSpy = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
     component.submit();
 
@@ -110,8 +109,10 @@ describe('Signup', () => {
       telephone: '+33123456789',
       isAdmin: false,
     });
-    expect(component.successMessage()).toBe('Inscription enregistrée avec succès.');
-    expect(navigateSpy).toHaveBeenCalledWith('/pollutions');
-    expect(userService.isAuthenticated()).toBe(true);
+    expect(component.successMessage()).toBe(
+      'Inscription enregistrée pour ada@example.com. Connectez-vous pour continuer.',
+    );
+    expect(navigateSpy).toHaveBeenCalledWith('/login');
+    expect(TestBed.inject(UserService).isAuthenticated()).toBe(false);
   });
 });

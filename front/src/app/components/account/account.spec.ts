@@ -32,8 +32,7 @@ describe('Account', () => {
     });
     TestBed.inject(UserService).startSession({
       ...profile,
-      accessToken: 'signed-user-token',
-    });
+    }, 'signed-user-token');
   });
 
   it('edits a profile field and displays the saved value', () => {

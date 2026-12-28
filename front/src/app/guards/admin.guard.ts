@@ -1,8 +1,9 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
-import { UserService } from '../services/user.service';
+import { Store } from '@ngxs/store';
+import { AuthState } from '../store/auth.state';
 
 export const adminGuard: CanActivateFn = () => {
-  const users = inject(UserService);
-  return users.hasAdminToken() || inject(Router).parseUrl('/login');
+  const store = inject(Store);
+  return store.selectSnapshot(AuthState.isAdmin) || inject(Router).parseUrl('/login');
 };

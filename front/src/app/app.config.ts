@@ -5,6 +5,7 @@ import { withNgxsStoragePlugin } from '@ngxs/storage-plugin';
 import { provideStore } from '@ngxs/store';
 import { environment } from '../environments/environment';
 import { routes } from './app.routes';
+import { authInterceptor } from './interceptors/auth.interceptor';
 import { mockBackendInterceptor } from './interceptors/mock-backend.interceptor';
 import { FavoritesState } from './core/states/favorites/favorites.state';
 import { AuthState } from './store/auth.state';
@@ -15,7 +16,10 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     // Active HttpClient pour les appels REST du PollutionService.
     provideHttpClient(
-      withInterceptors(environment.useMock ? [mockBackendInterceptor] : []),
+      withInterceptors([
+        authInterceptor,
+        ...(environment.useMock ? [mockBackendInterceptor] : []),
+      ]),
     ),
     provideStore(
       [PollutionsState, AuthState, FavoritesState],
