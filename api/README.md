@@ -61,6 +61,55 @@ permet de consulter les comptes et de supprimer les comptes ordinaires. Les
 routes API de liste et de suppression sont protégées côté serveur ; le compte
 administrateur ne peut pas être supprimé depuis cette interface.
 
+## Tester les JWT avec Postman
+
+L'API expose le login à `POST http://localhost:3000/api/utilisateur/login`.
+L'ancienne URL `POST http://localhost:3000/api/auth` reste disponible pour le
+frontend. Envoyer un corps JSON avec les identifiants d'un compte existant :
+
+```json
+{
+  "login": "votre-login",
+  "password": "votre-mot-de-passe"
+}
+```
+
+Dans l'onglet **Tests** de la requête Postman, vérifier la réponse et enregistrer
+le token reçu dans le header `Authorization` dans une variable de collection :
+
+```javascript
+pm.test("Login réussi", () => pm.response.to.have.status(200));
+
+const authorization = pm.response.headers.get("Authorization");
+pm.test("Le header contient un Bearer token", () => {
+  pm.expect(authorization).to.match(/^Bearer \S+$/);
+});
+
+pm.collectionVariables.set(
+  "accessToken",
+  authorization.replace(/^Bearer\s+/, "")
+);
+
+const body = pm.response.json();
+pm.test("Aucun mot de passe n'est renvoyé", () => {
+  pm.expect(body).not.to.have.property("pass");
+  pm.expect(body).not.to.have.property("password");
+  pm.expect(body).not.to.have.property("passwordHash");
+});
+```
+
+Créer ensuite `GET http://localhost:3000/api/pollutions`. Dans **Authorization**,
+choisir le type **Bearer Token** et saisir `{{accessToken}}`. Le test doit
+retourner `200`. Pour vérifier les refus, relancer ce GET sans authentification,
+puis avec un header `Authorization: Token <token>` ou un token modifié : chaque
+requête doit retourner `401`.
+
+Pour vérifier l'expiration, modifier temporairement `TOKEN_LIFETIME` de `"8h"`
+à `"5s"` dans `src/controllers/token-auth.ts`, puis redémarrer l'API. Se
+reconnecter pour obtenir un nouveau token, attendre au moins 6 secondes et
+relancer le GET : le résultat attendu est `401`. Remettre ensuite `"8h"`,
+redémarrer l'API et se reconnecter pour obtenir un token valide.
+
 ## Changement de mot de passe
 
 Un utilisateur connecté peut envoyer `PATCH /api/users/me/password` avec son

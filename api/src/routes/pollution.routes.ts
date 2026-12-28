@@ -1,11 +1,12 @@
 import { Application, Router } from "express";
+import requireUser from "../middleware/require-user";
 import pollutionController from "../controllers/pollution.controllers";
 
 export default (app: Application): void => {
   const router = Router();
 
   // Route GET /api/pollutions
-  router.get("/", pollutionController.getAll);
+  router.get("/", requireUser, pollutionController.getAll);
 
   // Route GET /api/pollutions/:id
   router.get("/:id", pollutionController.getById);
