@@ -63,8 +63,7 @@ describe('UserService', () => {
     service.startSession({
       ...userProfile,
       isAdmin: true,
-      accessToken: 'signed-admin-token',
-    });
+    }, 'signed-admin-token');
     service.list().subscribe((users) => {
       expect(users).toEqual([userProfile]);
     });
@@ -79,8 +78,7 @@ describe('UserService', () => {
     service.startSession({
       ...userProfile,
       isAdmin: true,
-      accessToken: 'signed-admin-token',
-    });
+    }, 'signed-admin-token');
     let completed = false;
     service.delete('user/1').subscribe(() => {
       completed = true;
@@ -94,7 +92,7 @@ describe('UserService', () => {
   });
 
   it('updates the signed-in user profile and refreshes the auth state', () => {
-    service.startSession({ ...userProfile, accessToken: 'signed-user-token' });
+    service.startSession(userProfile, 'signed-user-token');
     const updatedUser = { ...userProfile, nom: 'Byron' };
 
     service.updateProfile({ nom: 'Byron' }).subscribe((user) => {
@@ -112,7 +110,7 @@ describe('UserService', () => {
   });
 
   it('changes the password with the signed-in user token', () => {
-    service.startSession({ ...userProfile, accessToken: 'signed-user-token' });
+    service.startSession(userProfile, 'signed-user-token');
     let completed = false;
 
     service.changePassword('current-pass', 'new-pass-123').subscribe({
@@ -135,27 +133,32 @@ describe('UserService', () => {
 
   it('posts credentials to the fictitious authentication endpoint', () => {
     const credentials: UserCredentials = {
-      login: userProfile.login,
+      email: userProfile.email,
       password: 'password123',
     };
 
-    service.authenticate(credentials).subscribe((user) => {
-      expect(user).toEqual(userProfile);
+    service.authenticate(credentials).subscribe((authentication) => {
+      expect(authentication).toEqual({
+        accessToken: 'signed-access-token',
+        user: userProfile,
+      });
     });
 
-    const request = httpTesting.expectOne(`${apiEndpoint}/auth`);
+    const request = httpTesting.expectOne(`${apiEndpoint}/auth/login`);
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual(credentials);
-    request.flush(userProfile);
+    request.flush({ accessToken: 'signed-access-token', user: userProfile });
   });
 
   it('tracks a regular-user session and clears it on logout', () => {
     const store = TestBed.inject(Store);
-    service.startSession(userProfile);
+    service.startSession(userProfile, 'signed-access-token', 'signed-refresh-token');
     expect(service.isAuthenticated()).toBe(true);
     expect(store.selectSnapshot(AuthState.isAuthenticated)).toBe(true);
     expect(store.selectSnapshot(AuthState.user)).toEqual(userProfile);
     expect(store.selectSnapshot(AuthState.username)).toBe(userProfile.login);
+    expect(store.selectSnapshot(AuthState.accessToken)).toBe('signed-access-token');
+    expect(store.selectSnapshot(AuthState.refreshToken)).toBe('signed-refresh-token');
 
     service.endSession();
 
@@ -163,6 +166,8 @@ describe('UserService', () => {
     expect(store.selectSnapshot(AuthState.isAuthenticated)).toBe(false);
     expect(store.selectSnapshot(AuthState.user)).toBeNull();
     expect(store.selectSnapshot(AuthState.username)).toBeNull();
+    expect(store.selectSnapshot(AuthState.accessToken)).toBeNull();
+    expect(store.selectSnapshot(AuthState.refreshToken)).toBeNull();
     expect(service.hasAdminToken()).toBe(false);
   });
 });

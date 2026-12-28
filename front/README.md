@@ -19,9 +19,11 @@ Le build de production utilise l'API Node/PostgreSQL pour les déclarations.
 JSON Server reste disponible en alternative avec `npm run api` (port 53903).
 
 La page d'accueil contient le formulaire d'inscription. Après la création du
-compte, l'application affiche la liste des pollutions. Le bouton **Ajouter une
-pollution** ouvre un formulaire séparé ; les liens de détail et les boutons de
-suppression restent disponibles dans la liste.
+compte, connectez-vous sur `/login` avec l'adresse e-mail et le mot de passe.
+L'API remet un JWT, conservé dans le store NGXS ; l'intercepteur l'ajoute aux
+requêtes API. Les routes de compte et de pollution nécessitent une session.
+Le bouton **Ajouter une pollution** ouvre un formulaire séparé ; les liens de
+détail et les boutons de suppression restent disponibles dans la liste.
 
 ## Build et tests
 

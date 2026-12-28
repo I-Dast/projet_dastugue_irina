@@ -10,6 +10,7 @@ import { AuthState } from './store/auth.state';
 
 describe('App', () => {
   beforeEach(async () => {
+    sessionStorage.clear();
     await TestBed.configureTestingModule({
       imports: [App],
       providers: [
@@ -23,6 +24,13 @@ describe('App', () => {
   it('should create the app shell', () => {
     const fixture = TestBed.createComponent(App);
     expect(fixture.componentInstance).toBeTruthy();
+  });
+
+  it('hides the account navigation until a token-backed session starts', () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.user-navigation')).toBeNull();
   });
 
   it('shows the logout icon for a signed-in user and hides it after logout', () => {
@@ -39,7 +47,7 @@ describe('App', () => {
       email: 'ada@example.com',
       telephone: '',
       isAdmin: false,
-    });
+    }, 'signed-user-token');
     fixture.detectChanges();
 
     const button: HTMLButtonElement | null =

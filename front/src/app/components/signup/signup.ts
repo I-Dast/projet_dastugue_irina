@@ -102,9 +102,10 @@ export class Signup {
       .pipe(finalize(() => this.isSubmitting.set(false)))
       .subscribe({
         next: (user) => {
-          this.userService.startSession(user);
-          this.successMessage.set('Inscription enregistrée avec succès.');
-          void this.router.navigateByUrl('/pollutions');
+          this.successMessage.set(
+            `Inscription enregistrée pour ${user.email}. Connectez-vous pour continuer.`,
+          );
+          void this.router.navigateByUrl('/login');
         },
         error: (error: unknown) => {
           const message =

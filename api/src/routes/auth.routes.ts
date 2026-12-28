@@ -5,6 +5,7 @@ import userController from "../controllers/user.controllers";
 export default (app: Application): void => {
   const router = Router();
 
+  router.post("/login", userController.authenticateByEmail);
   router.post("/", userController.authenticate);
   app.use("/api/auth", router);
   app.use("/api/utilisateur/login", router);

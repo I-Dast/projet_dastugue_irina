@@ -339,17 +339,45 @@ test('regular user authentication returns a signed session token', async () => {
   assert.equal(response.body.passwordHash, undefined);
 });
 
+test('email login returns the access token and public user in the requested shape', async () => {
+  const salt = Buffer.alloc(16, 5);
+  const regularUser = {
+    ...publicUser,
+    passwordHash: `scrypt:${salt.toString('hex')}:${scryptSync('password123', salt, 64).toString('hex')}`
+  };
+  const findOne = mock.method(db.users, 'findOne', async () => regularUser);
+  const response = createResponse();
+
+  await userController.authenticateByEmail(
+    { body: { email: 'ADA@example.com', password: 'password123' } },
+    response
+  );
+
+  assert.equal(response.statusCode, 200);
+  assert.deepEqual(findOne.mock.calls[0].arguments[0], {
+    where: { email: 'ada@example.com' }
+  });
+  assert.equal(typeof response.body.accessToken, 'string');
+  assert.deepEqual(response.body.user, publicUser);
+  assert.equal(response.body.user.passwordHash, undefined);
+});
+
 test('login is mounted at the requested URL without removing the frontend URL', () => {
   const authRoutes = require('../dist/routes/auth.routes').default;
   const mountedPaths = [];
+  let router;
 
   authRoutes({
-    use(path) {
+    use(path, suppliedRouter) {
       mountedPaths.push(path);
+      router = suppliedRouter;
     }
   });
 
   assert.deepEqual(mountedPaths, ['/api/auth', '/api/utilisateur/login']);
+  assert.ok(router.stack.some((layer) =>
+    layer.route?.path === '/login' && layer.route.methods.post
+  ));
 });
 
 test('admin authentication returns a signed token without exposing the password hash', async () => {
@@ -497,6 +525,36 @@ test('pollution list requires a valid Bearer token', async () => {
     assert.equal(expiredResponse.status, 401);
     assert.equal(validResponse.status, 200);
     assert.deepEqual(await validResponse.json(), []);
+  } finally {
+    await new Promise((resolve, reject) => {
+      server.close((error) => error ? reject(error) : resolve());
+    });
+  }
+});
+
+test('pollution write routes reject requests without a Bearer token', async () => {
+  const pollutionRoutes = require('../dist/routes/pollution.routes').default;
+  const app = express();
+  app.use(express.json());
+  pollutionRoutes(app);
+  const server = app.listen(0, '127.0.0.1');
+
+  await new Promise((resolve, reject) => {
+    server.once('listening', resolve);
+    server.once('error', reject);
+  });
+
+  try {
+    const address = server.address();
+    const url = `http://127.0.0.1:${address.port}/api/pollutions`;
+    const responses = await Promise.all([
+      fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }),
+      fetch(`${url}/1`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: '{}' }),
+      fetch(`${url}/1`, { method: 'DELETE' }),
+      fetch(`${url}/1`)
+    ]);
+
+    assert.deepEqual(responses.map((response) => response.status), [401, 401, 401, 401]);
   } finally {
     await new Promise((resolve, reject) => {
       server.close((error) => error ? reject(error) : resolve());

@@ -23,6 +23,11 @@ interface UserCredentials {
   password: string;
 }
 
+interface EmailCredentials {
+  email: string;
+  password: string;
+}
+
 interface PasswordChangeRequest {
   currentPassword: string;
   newPassword: string;
@@ -90,26 +95,50 @@ export const authenticate = async (req: Request, res: Response): Promise<void> =
     return;
   }
 
+  await authenticateUser({ login: credentials.login }, credentials.password, res, false);
+};
+
+// Authentifie par adresse email et renvoie la réponse { accessToken, user } du TP.
+export const authenticateByEmail = async (req: Request, res: Response): Promise<void> => {
+  const credentials = parseEmailCredentials(req.body);
+  if (!credentials) {
+    res.status(400).json({ message: "L'adresse email et le mot de passe sont obligatoires." });
+    return;
+  }
+
+  await authenticateUser(
+    { email: credentials.email.toLowerCase() },
+    credentials.password,
+    res,
+    true
+  );
+};
+
+async function authenticateUser(
+  identity: { login: string } | { email: string },
+  password: string,
+  res: Response,
+  nestedUser: boolean
+): Promise<void> {
   try {
-    const user = await Users.findOne({ where: { login: credentials.login } });
-    if (!user || !(await verifyPassword(credentials.password, user.passwordHash))) {
-      res.status(401).json({ message: "Login ou mot de passe incorrect." });
+    const user = await Users.findOne({ where: identity });
+    if (!user || !(await verifyPassword(password, user.passwordHash))) {
+      res.status(401).json({ message: "Email/login ou mot de passe incorrect." });
       return;
     }
 
     const publicUser = toPublicUser(user);
     const accessToken = createAccessToken(user.id);
     res.set("Authorization", `Bearer ${accessToken}`);
-    res.status(200).json({
-      ...publicUser,
-      accessToken
-    });
+    res.status(200).json(nestedUser
+      ? { accessToken, user: publicUser }
+      : { ...publicUser, accessToken });
   } catch (error: unknown) {
     // L'erreur détaillée reste dans les logs serveur ; le client reçoit un message générique.
     console.error("Erreur lors de l'authentification d'un utilisateur :", error);
     res.status(500).json({ message: "Impossible de vérifier les identifiants." });
   }
-};
+}
 
 export const ensureAdminAccount = async (): Promise<void> => {
   const { adminLogin, adminPassword } = config;
@@ -383,6 +412,29 @@ function parseCredentials(value: unknown): UserCredentials | null {
   return { login: body.login.trim(), password: body.password };
 }
 
+function parseEmailCredentials(value: unknown): EmailCredentials | null {
+  if (
+    typeof value !== "object" ||
+    value === null ||
+    !("email" in value) ||
+    !("password" in value)
+  ) {
+    return null;
+  }
+
+  const body = value as Record<string, unknown>;
+  if (
+    typeof body.email !== "string" ||
+    body.email.trim().length === 0 ||
+    typeof body.password !== "string" ||
+    body.password.length === 0
+  ) {
+    return null;
+  }
+
+  return { email: body.email.trim(), password: body.password };
+}
+
 // Scrypt dérive un hash coûteux à calculer à partir d'un sel aléatoire propre à chaque compte.
 async function hashPassword(password: string): Promise<string> {
   const salt = randomBytes(16);
@@ -442,6 +494,7 @@ export default {
   getAll,
   remove,
   authenticate,
+  authenticateByEmail,
   updateCurrent,
   changePassword,
   ensureAdminAccount
